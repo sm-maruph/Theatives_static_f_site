@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node site.mjs",
     "build": "vite build --configLoader native",
+    "build:static": "npm run build && node build-static.mjs",
     "start": "node site.mjs --production",
     "preview": "node site.mjs --production"
   },

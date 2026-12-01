@@ -243,8 +243,10 @@ function ProjectDetail({project: p, model, close, edit}) {
   </div></form>
 }
 
+const apiOrigin = document.querySelector('meta[name=finance-api-origin]')?.content || ''
+
 async function financeRequest(options) {
-  const response = await fetch('/admin/api/finance', options)
+  const response = await fetch(apiOrigin + '/admin/api/finance', { ...options, credentials: 'include' })
   if (response.status === 401) {
     window.location.replace('/admin/')
     throw new Error('Session expired. Sign in again.')
@@ -349,7 +351,7 @@ function App() {
 
   async function logout() {
     try {
-      const response = await fetch('/admin/api/logout', {method: 'POST'})
+      const response = await fetch(apiOrigin + '/admin/api/logout', {method: 'POST', credentials: 'include'})
       if (!response.ok) throw new Error('Logout failed')
       window.location.replace('/admin/')
     } catch {

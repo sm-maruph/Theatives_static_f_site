@@ -26,3 +26,14 @@ On the frontend Render Web Service, choose Node, leave Root Directory blank if y
 Set `BACKEND_URL` to the backend's HTTPS Render service URL without a path. Set `BACKEND_PROXY_KEY` to the same randomly generated secret configured on the backend. Keep these settings in Render's environment variables. Test `/admin` on the frontend service URL before assigning the custom domain.
 
 For local development against the hosted backend, copy `.env.example` to `.env` in this folder and fill in both variables. Leave both blank to run the local backend. Restart the frontend after changing the file. Use Render's Environment tab for deployed values.
+
+## Deploy as a Render Static Site
+
+- Select the frontend repository. Leave Root Directory blank if the repository starts in this folder.
+- Build Command: `npm ci --include=dev && npm run build:static`
+- Publish Directory: `static-dist`
+- Set `PUBLIC_API_URL=https://api.theatives.com` in the static site's Render environment. This is a public URL. Rebuild whenever it changes.
+- Use `https://theatives.com` for the static site and `https://api.theatives.com` for the Node service. The admin session uses an HTTP-only cookie, so use the two custom domains for browser sign-in.
+- Remove any catch-all redirect to `/index.html`. If needed, add a rewrite from `/admin` to `/admin/index.html`.
+
+The static build includes the original landing page at `/` and the sign-in and React finance interfaces at `/admin`. The backend handles authentication and data. For local full-stack development, continue to use `npm run dev`.
