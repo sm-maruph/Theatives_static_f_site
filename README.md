@@ -1,0 +1,20 @@
+# Theatives Finance Web App v3
+
+React finance dashboard backed by the Supabase finance API.
+
+## Project-connected workflow
+1. Create a project in **Projects** with its agreed fee and status.
+2. When creating an invoice, select that project.
+3. When the client actually pays, add an **Income** transaction and select the same project.
+4. When paying a freelancer, marketer, software/project cost, or other project expense, add an **Expense** transaction and select the project.
+5. Open **Projects → View** to see agreed fee, invoiced value, received cash, accounts receivable, total project expenses and profit.
+6. Once the project is marked **Completed**, fully invoiced, and fully paid, its profit is labelled **Final Project Profit**.
+
+Invoice receivables for linked projects are automatically updated from project-linked income transactions, allocated to the oldest invoice first. The invoice manual-paid field remains as a fallback for older/unlinked records.
+
+## Running the combined site
+
+See the [workspace README](../README.md) for the landing page, admin login, and build commands.
+
+## Important
+Finance records are stored in Supabase. Use the sidebar backup controls to export or import records.

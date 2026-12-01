@@ -1,0 +1,19 @@
+{
+  "name": "theatives-finance",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node site.mjs",
+    "build": "vite build --configLoader native",
+    "start": "node site.mjs --production",
+    "preview": "node site.mjs --production"
+  },
+  "dependencies": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "vite": "6.4.5"
+  }
+}
