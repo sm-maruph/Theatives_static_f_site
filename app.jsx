@@ -1,3 +1,4 @@
+import DashboardSkeleton from './DashboardSkeleton.jsx'
 import { clearSession, request } from './finance-api.js'
 import './styles.css'
 import React, { useEffect, useRef, useState } from 'react'
@@ -359,7 +360,8 @@ function App() {
     }
   }
 
-  if (!data) return <main><p role={loadError ? 'alert' : 'status'}>{loadError || 'Loading finance records…'}</p></main>
+  if (loadError) return <main><p role="alert">{loadError}</p></main>
+  if (!data) return <DashboardSkeleton navItems={navItems} />
 
   return <>
     <div className="app-shell">
