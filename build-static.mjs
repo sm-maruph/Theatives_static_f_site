@@ -53,3 +53,4 @@ const html = login.replace('</head>', [
   .replace(/<script>[\s\S]*?<\/script>/, '<script type="module" src="/admin/sign-in.js"></script>')
 await writeFile(new URL('index.html', admin), html)
 await copyFile(new URL('static-sign-in.js', root), new URL('sign-in.js', admin))
+await copyFile(new URL('finance-api.js', root), new URL('finance-api.js', admin))

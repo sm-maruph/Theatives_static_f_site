@@ -32,8 +32,8 @@ For local development against the hosted backend, copy `.env.example` to `.env` 
 - Select the frontend repository. Leave Root Directory blank if the repository starts in this folder.
 - Build Command: `npm ci --include=dev && npm run build:static`
 - Publish Directory: `static-dist`
-- Set `PUBLIC_API_URL=https://api.theatives.com` in the static site's Render environment. This is a public URL. Rebuild whenever it changes.
-- Use `https://theatives.com` for the static site and `https://api.theatives.com` for the Node service. The admin session uses an HTTP-only cookie, so use the two custom domains for browser sign-in.
+- Set `PUBLIC_API_URL=https://your-backend.onrender.com` in the static site's Render environment. This is a public URL. Rebuild whenever it changes.
+- Keep the frontend on your existing domain and use the backend service's default HTTPS onrender.com URL. The static admin stores its session token in the current browser tab.
 - Remove any catch-all redirect to `/index.html`. If needed, add a rewrite from `/admin` to `/admin/index.html`.
 
 The static build includes the original landing page at `/` and the sign-in and React finance interfaces at `/admin`. The backend handles authentication and data. For local full-stack development, continue to use `npm run dev`.

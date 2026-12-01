@@ -1,13 +1,10 @@
+import { request, setSession } from './finance-api.js'
+
 const settings = name => document.querySelector('meta[name="finance-' + name + '"]').content
-const origin = settings('api-origin')
 const login = document.querySelector('#login')
 const form = login.querySelector('form')
 const message = login.querySelector('[role="alert"]')
 const button = form.querySelector('button')
-
-function request(path, options) {
-  return fetch(origin + '/admin/api/' + path, {...options, credentials: 'include'})
-}
 
 function showLogin(error = '') {
   login.hidden = false
@@ -54,10 +51,10 @@ form.addEventListener('submit', async event => {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(Object.fromEntries(new FormData(form))),
     })
-    if (!response.ok) return showLogin((await response.json()).error || 'Sign-in failed.')
+    const result = await response.json()
+    if (!response.ok || !result.token) return showLogin(result.error || 'Sign-in failed.')
+    setSession(result.token)
     form.reset()
-    const session = await request('session')
-    if (!session.ok) return showLogin('Sign-in succeeded, but the browser could not establish a session. Check that the site and API use the same domain.')
     await showFinance()
   } catch {
     showLogin('Sign-in is unavailable. Try again.')

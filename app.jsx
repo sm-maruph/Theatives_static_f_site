@@ -1,3 +1,4 @@
+import { clearSession, request } from './finance-api.js'
 import './styles.css'
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -243,10 +244,8 @@ function ProjectDetail({project: p, model, close, edit}) {
   </div></form>
 }
 
-const apiOrigin = document.querySelector('meta[name=finance-api-origin]')?.content || ''
-
 async function financeRequest(options) {
-  const response = await fetch(apiOrigin + '/admin/api/finance', { ...options, credentials: 'include' })
+  const response = await request('finance', options)
   if (response.status === 401) {
     window.location.replace('/admin/')
     throw new Error('Session expired. Sign in again.')
@@ -351,8 +350,9 @@ function App() {
 
   async function logout() {
     try {
-      const response = await fetch(apiOrigin + '/admin/api/logout', {method: 'POST', credentials: 'include'})
+      const response = await request('logout', {method: 'POST'})
       if (!response.ok) throw new Error('Logout failed')
+      clearSession()
       window.location.replace('/admin/')
     } catch {
       window.alert('Could not log out. Try again.')
