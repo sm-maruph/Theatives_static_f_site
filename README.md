@@ -18,3 +18,11 @@ See the [workspace README](../README.md) for the landing page, admin login, and 
 
 ## Important
 Finance records are stored in Supabase. Use the sidebar backup controls to export or import records.
+
+## Deploy the frontend and backend from separate repositories
+
+On the frontend Render Web Service, choose Node, leave Root Directory blank if your repository starts at this folder, use `npm ci --include=dev && npm run build` for Build Command and `npm start` for Start Command.
+
+Set `BACKEND_URL` to the backend's HTTPS Render service URL without a path. Set `BACKEND_PROXY_KEY` to the same randomly generated secret configured on the backend. Keep these settings in Render's environment variables. Test `/admin` on the frontend service URL before assigning the custom domain.
+
+For local development against the hosted backend, copy `.env.example` to `.env` in this folder and fill in both variables. Leave both blank to run the local backend. Restart the frontend after changing the file. Use Render's Environment tab for deployed values.

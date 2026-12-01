@@ -2,3 +2,7 @@ node_modules/
 dist/
 .npm-cache/
 .admin-password
+
+.env
+.env.*
+!.env.example

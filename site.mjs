@@ -1,26 +1,52 @@
 import { fork } from 'node:child_process'
 import { readdir, readFile } from 'node:fs/promises'
-import { createServer, request } from 'node:http'
+import { createServer, request as httpRequest } from 'node:http'
+import { request as httpsRequest } from 'node:https'
 import { extname } from 'node:path'
+import { loadEnvFile } from 'node:process'
 import { fileURLToPath } from 'node:url'
 
 const production = process.argv.includes('--production')
 const root = new URL('./', import.meta.url)
+try {
+  loadEnvFile(fileURLToPath(new URL('.env', root)))
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error
+}
 const landing = new URL('./landing/', root)
 const dist = new URL('./dist/', root)
 const port = Number(process.env.PORT || 5173)
-const backend = fork(fileURLToPath(new URL('../backend/server.mjs', root)), {
-  env: {...process.env, API_PORT: process.env.API_PORT || '0'},
-  stdio: 'inherit',
-})
-process.on('exit', () => backend.kill())
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit())
-backend.on('exit', code => {
-  console.error('Finance API stopped.')
-  process.exit(code || 1)
-})
-const apiPort = await new Promise((resolve, reject) => { backend.once('message', resolve); backend.once('error', reject) })
-const api = 'http://127.0.0.1:' + apiPort
+const onRender = process.env.RENDER === 'true'
+const host = onRender ? '0.0.0.0' : 'localhost'
+const protocol = onRender ? 'https://' : 'http://'
+const remoteApi = process.env.BACKEND_URL
+const proxyKey = process.env.BACKEND_PROXY_KEY
+
+async function backendOrigin() {
+  if (remoteApi) {
+    const url = new URL(remoteApi)
+    if (!['http:', 'https:'].includes(url.protocol) || (onRender && url.protocol !== 'https:')
+        || url.username || url.password || url.pathname !== '/' || url.search || url.hash || !proxyKey) {
+      throw new Error('Set BACKEND_URL to an HTTPS service origin and set BACKEND_PROXY_KEY.')
+    }
+    return url.origin
+  }
+  const backend = fork(fileURLToPath(new URL('../backend/server.mjs', root)), {
+    env: {...process.env, API_PORT: process.env.API_PORT || '0'},
+    stdio: 'inherit',
+  })
+  process.on('exit', () => backend.kill())
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit())
+  backend.on('exit', code => {
+    console.error('Finance API stopped.')
+    process.exit(code || 1)
+  })
+  const apiPort = await new Promise((resolve, reject) => { backend.once('message', resolve); backend.once('error', reject) })
+  return 'http://127.0.0.1:' + apiPort
+}
+
+const api = await backendOrigin()
+const request = api.startsWith('https:') ? httpsRequest : httpRequest
 const loginPage = await readFile(new URL('admin-login.html', root), 'utf8')
 
 const contentTypes = {
@@ -104,8 +130,9 @@ async function route(req, res) {
 
   res.setHeader('Cache-Control', 'no-store')
   const headers = {cookie: req.headers.cookie || ''}
+  if (remoteApi) headers['X-Backend-Proxy-Key'] = proxyKey
   if (path.startsWith('/admin/api/')) {
-    if (!read && (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host)) {
+    if (!read && (req.headers.origin && req.headers.origin !== protocol + req.headers.host)) {
       return send(req, res, 403, 'application/json', '{"error":"Forbidden"}')
     }
     const upstream = request(api + path, {
@@ -116,6 +143,7 @@ async function route(req, res) {
       response.on('error', () => res.destroy())
       response.pipe(res)
     })
+    upstream.setTimeout(20000, () => upstream.destroy())
     upstream.on('error', () => {
       if (res.headersSent) return res.destroy()
       send(req, res, 502, 'application/json', '{"error":"Finance API unavailable."}')
@@ -123,7 +151,8 @@ async function route(req, res) {
     req.on('aborted', () => upstream.destroy())
     return req.pipe(upstream)
   }
-  const session = await fetch(api + '/admin/api/session', {headers})
+  const session = await fetch(api + '/admin/api/session', {headers, redirect: 'error', signal: AbortSignal.timeout(15000)})
+  if (!session.ok && session.status !== 401) return send(req, res, 502, contentTypes['.txt'], 'Finance API unavailable')
   const signedIn = session.ok
   if (read && (path === '/admin/' || path === '/admin/index.html')) {
     if (!signedIn) return send(req, res, 200, contentTypes['.html'], loginPage)
@@ -150,5 +179,5 @@ async function route(req, res) {
   return send(req, res, 404, contentTypes['.txt'], 'Page not found')
 }
 
-server.listen(port, 'localhost', () => console.log('Theatives running at http://localhost:' + port + '/'))
+server.listen(port, host, () => console.log('Theatives listening on ' + host + ':' + port))
 
